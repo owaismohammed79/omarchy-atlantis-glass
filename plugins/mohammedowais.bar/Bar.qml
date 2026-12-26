@@ -46,7 +46,6 @@ Item {
   // when it comes near the top bar area. All pills share the same state.
   property bool pillsHidden: false
   property bool barHovered: false
-  property bool barRevealHovered: false
   readonly property bool sessionLocked: !!(root.shell && root.shell.sessionLocked)
   property string home: Quickshell.env("HOME")
   property string stateHome: home + "/.local/state"
@@ -1983,7 +1982,7 @@ Item {
     onTriggered: {
       // Keep the pills up while a popup hangs from them or the workspace is empty.
       if (root.popupOpen || root.workspaceEmpty) { root.pillsHidden = false; return }
-      if (!root.barHovered && !root.barRevealHovered) root.pillsHidden = true
+      if (!root.barHovered) root.pillsHidden = true
     }
   }
 
@@ -1991,7 +1990,7 @@ Item {
     if (root.popupOpen) {
       root.pillsHidden = false
       pillsHideTimer.stop()
-    } else if (!root.barHovered && !root.barRevealHovered && !root.workspaceEmpty) {
+    } else if (!root.barHovered && !root.workspaceEmpty) {
       pillsHideTimer.restart()
     }
   }
@@ -2000,39 +1999,8 @@ Item {
     if (root.workspaceEmpty) {
       root.pillsHidden = false
       pillsHideTimer.stop()
-    } else if (!root.barHovered && !root.barRevealHovered && !root.popupOpen) {
+    } else if (!root.barHovered && !root.popupOpen) {
       pillsHideTimer.restart()
-    }
-  }
-
-  // Thin invisible strip along the top edge: brings the pills back when the
-  // pointer approaches the top of the screen while they are hidden.
-  PanelWindow {
-    anchors { top: true; left: true; right: true }
-    implicitHeight: 6
-    color: "transparent"
-    visible: root.pillsHidden
-    exclusionMode: ExclusionMode.Ignore
-    exclusiveZone: 0
-    WlrLayershell.layer: WlrLayer.Overlay
-    WlrLayershell.namespace: "omarchy-bar-reveal"
-
-    // The strip hides as soon as the pills return, so its HoverHandler never
-    // gets a "false" event. Clear the flag ourselves and start the hide timer;
-    // hovering the bar window stops it again.
-    onVisibleChanged: if (!visible) root.barRevealHovered = false
-    HoverHandler {
-      id: barRevealHover
-      onHoveredChanged: {
-        if (hovered) {
-          root.barRevealHovered = false
-          root.pillsHidden = false
-          pillsHideTimer.restart()
-        } else {
-          root.barRevealHovered = false
-          if (!root.workspaceEmpty && !root.popupOpen) pillsHideTimer.restart()
-        }
-      }
     }
   }
 
@@ -2251,7 +2219,11 @@ Item {
     // for the top of the fullscreen window.
     // The window is exactly the pill height; empty space between pills is
     // inside it and keeps them shown, while anything below the pills is not.
-    mask: (underFullscreen && !dragActive) || root.pillsHidden ? noInputRegion : null
+    // Hidden pills keep only their edge band, which calls them back. It is
+    // part of this window, so the pointer never changes surfaces: the hover
+    // state stays in step with the pointer, and no second window can go
+    // stale between reveals.
+    mask: underFullscreen && !dragActive ? noInputRegion : root.pillsHidden ? revealBand : null
 
     HoverHandler {
       id: barWindowHover
@@ -2264,6 +2236,15 @@ Item {
 
     Region {
       id: noInputRegion
+    }
+
+    // The 6 px nearest the screen edge the bar sits on.
+    Region {
+      id: revealBand
+      x: root.position === "right" ? barWindow.thickness - 6 : 0
+      y: root.position === "bottom" ? barWindow.thickness - 6 : 0
+      width: root.vertical ? 6 : barWindow.width
+      height: root.vertical ? barWindow.height : 6
     }
 
     // Live screen capture for the pill glass; runs only while the pills show.
