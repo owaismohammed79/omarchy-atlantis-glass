@@ -1,0 +1,50 @@
+[bar]
+background       = "#383e4e"
+background-alpha = 0.42
+text             = "#f2f5ff"
+
+[controls]
+normal-color            = "#f2f5ff"
+hover-cursor-color      = "#f2f5ff"
+hover-cursor-fill-alpha = 0.12
+focus-color             = "#f2f5ff"
+focus-fill-alpha        = 0.12
+selected-color          = "#f2f5ff"
+selected-fill-alpha     = 0.20
+
+[popups]
+background       = "#383e4e"
+background-alpha = 0.46
+text             = "#f2f5ff"
+border           = "rgba(ffffff55) rgba(ffffff14) 135deg"
+border-alpha     = 1.0
+border-width     = 1
+
+[menu]
+background                = "#383e4e"
+background-alpha          = 0.46
+text                      = "#f2f5ff"
+border                    = "#dce4ff"
+border-alpha              = 0.28
+selected-background       = "#f2f5ff"
+selected-background-alpha = 0.14
+selected-border           = "#dce4ff"
+selected-border-alpha     = 0.28
+
+[notifications]
+background       = "#383e4e"
+background-alpha = 0.50
+text             = "#f2f5ff"
+border           = "rgba(ffffff55) rgba(ffffff14) 135deg"
+border-alpha     = 1.0
+border-width     = 1
+
+[tooltip]
+background       = "#383e4e"
+background-alpha = 0.62
+text             = "#f2f5ff"
+border           = "#dce4ff"
+border-alpha     = 0.28
+
+[font]
+base-size = 12
