@@ -9,9 +9,11 @@ The repo holds two top-bar designs in separate folders. Both share the same menu
 | Split island pills | `designs/split-island-pills/` | Three separate rounded glass capsules floating on a 34 px strip. The left capsule holds the menu and workspaces, the middle holds indicators, clock, date, weather and updates, and the right holds the tray and system icons. |
 | Top-attached pills | `designs/top-attached-pills/` | Three 30 px tall curved pills attached to the top edge. |
 
-![Atlantis Glass with split island pills](designs/split-island-pills/docs/preview.png)
+## Top attached pills design
 
-## Demo
+![Atlantis Glass with top attached pills](designs/top-attached-pills/docs/preview.png)
+
+## Demo (with split island pills)
 
 https://github.com/user-attachments/assets/d38dee14-3551-49c5-90f0-b84d9ab62013
 
@@ -24,7 +26,7 @@ Requirements: Omarchy 4 with the Quickshell-based `omarchy-shell`, plus `bash` a
 Clone the repo, then enter the folder of the design you want and run its installer:
 
 ```bash
-git clone https://github.com/owaismohammed79/omarchy-atlantis-glass.git ~/Code/Others/omarchy-atlantis-glass
+git clone https://github.com/owaismohammed79/omarchy-atlantis-glass.git
 cd /omarchy-atlantis-glass/designs/split-island-pills   # or designs/top-attached-pills
 ./install.sh
 ```
