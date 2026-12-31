@@ -13,7 +13,9 @@ The repo holds two top-bar designs in separate folders. Both share the same menu
 
 ## Demo
 
-[Watch the demo video](docs/Demo.mp4)
+https://github.com/user-attachments/assets/d38dee14-3551-49c5-90f0-b84d9ab62013
+
+
 
 ## Install
 
