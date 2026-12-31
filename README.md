@@ -11,6 +11,10 @@ The repo holds two top-bar designs in separate folders. Both share the same menu
 
 ![Atlantis Glass with split island pills](designs/split-island-pills/docs/preview.png)
 
+## Demo
+
+[Watch the demo video](docs/Demo.mp4)
+
 ## Install
 
 Requirements: Omarchy 4 with the Quickshell-based `omarchy-shell`, plus `bash` and `jq`. Tested on Omarchy 4.6.3-1 (Hyprland 0.57.2, Quickshell 0.3.2, Qt 6.12.1).
