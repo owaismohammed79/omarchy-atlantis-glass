@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "id": "mohammedowais.dock",
+  "name": "Atlantis Glass App Grid",
+  "version": "1.0.0",
+  "author": "Mohammed Owais",
+  "description": "App grid with liquid-glass cards and prismatic rim.",
+  "kinds": [
+    "service"
+  ],
+  "entryPoints": {
+    "service": "Dock.qml"
+  },
+  "omarchy": {
+    "clonedFrom": "omarchy.dock"
+  }
+}

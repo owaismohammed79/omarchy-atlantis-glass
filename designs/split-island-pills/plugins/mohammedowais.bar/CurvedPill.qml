@@ -1,0 +1,170 @@
+import QtQuick
+import QtQuick.Effects
+
+// Centered glass island capsule: fully rounded ends, a very low-opacity tint,
+// a light top edge, and a theme-coloured rim light along the bottom edge.
+// Hyprland blurs behind the bar (namespace omarchy-bar), so the glass reads as
+// frosted rather than solid. Colours come from the active theme through the
+// bar's binding (Commons.Color), so a theme change updates them live.
+Item {
+  id: root
+
+  property color fillColor: "transparent"
+  property color rimColor: "#ffffff"
+  property color accentColor: "#ffffff"
+  property color accentColor2: "#ffffff"
+  property bool lightTheme: false
+  // Shared live screen texture from the bar window (null while hidden).
+  property var captureTexture: null
+  // The captured band: its size, and the window row it starts at.
+  property real captureW: 1280
+  property real captureH: 720
+  property real captureTop: 0
+
+  onFillColorChanged: canvas.requestPaint()
+  onRimColorChanged: canvas.requestPaint()
+  onAccentColorChanged: canvas.requestPaint()
+  onAccentColor2Changed: canvas.requestPaint()
+  onWidthChanged: canvas.requestPaint()
+  onHeightChanged: canvas.requestPaint()
+
+  function rgba(c, alpha) {
+    return "rgba(" + Math.round(c.r * 255) + "," + Math.round(c.g * 255) + "," + Math.round(c.b * 255) + "," + alpha + ")"
+  }
+
+  // Capsule path: a straight top and bottom joined by half-circle ends.
+  function capsulePath(ctx, w, h) {
+    const r = Math.min(w, h) / 2
+    ctx.beginPath()
+    ctx.moveTo(r, 0)
+    ctx.lineTo(w - r, 0)
+    ctx.arc(w - r, r, r, -Math.PI / 2, Math.PI / 2, false)
+    ctx.lineTo(r, h)
+    ctx.arc(r, r, r, Math.PI / 2, Math.PI * 1.5, false)
+    ctx.closePath()
+  }
+
+  // White capsule used as an alpha mask for the live refraction layer.
+  Canvas {
+    id: shapeMask
+    anchors.fill: parent
+    visible: false
+    antialiasing: true
+    renderTarget: Canvas.FramebufferObject
+    onPaint: {
+      const ctx = getContext("2d")
+      ctx.reset()
+      root.capsulePath(ctx, width, height)
+      ctx.fillStyle = "#ffffffff"
+      ctx.fill()
+    }
+  }
+
+  // Live screen refraction, masked by the capsule shape.
+  ShaderEffect {
+    id: refract
+    anchors.fill: parent
+    visible: false
+    fragmentShader: Qt.resolvedUrl("refract.frag.qsb")
+    property variant src: root.captureTexture
+    property vector2d itemSize: Qt.vector2d(width, height)
+    property vector2d itemPos: {
+      void root.x
+      void root.y
+      const p = root.mapToItem(null, 0, 0)
+      return Qt.vector2d(p.x, p.y - root.captureTop)
+    }
+    property vector2d screenSize: Qt.vector2d(root.captureW, root.captureH)
+    property real radius: Math.min(width, height) / 2
+    property real rim: Math.min(18, Math.min(width, height) * 0.4)
+    property real strength: 0.85
+    property real rimOnly: 1
+  }
+
+  ShaderEffectSource {
+    id: refractTex
+    sourceItem: refract
+    live: true
+    hideSource: true
+    visible: false
+  }
+
+  MultiEffect {
+    anchors.fill: parent
+    visible: root.captureTexture !== null && root.fillColor.a > 0.01
+    source: refractTex
+    maskEnabled: true
+    maskSource: shapeMask
+  }
+
+  Canvas {
+    id: canvas
+    anchors.fill: parent
+    antialiasing: true
+    renderTarget: Canvas.FramebufferObject
+
+    onPaint: {
+      const ctx = getContext("2d")
+      const w = width
+      const h = height
+      if (w <= 0 || h <= 0) return
+
+      ctx.reset()
+      root.capsulePath(ctx, w, h)
+
+      // Very low-opacity glass tint; Hyprland's blur does the work.
+      ctx.fillStyle = root.rgba(root.fillColor, root.fillColor.a)
+      ctx.fill()
+
+      // Soft sheen, strongest at the top like light catching the glass.
+      ctx.save()
+      root.capsulePath(ctx, w, h)
+      ctx.clip()
+      const sheen = ctx.createLinearGradient(0, 0, 0, h)
+      sheen.addColorStop(0, root.lightTheme ? "rgba(255,255,255,0.20)" : "rgba(255,255,255,0.08)")
+      sheen.addColorStop(0.5, "rgba(255,255,255,0.015)")
+      sheen.addColorStop(1, "rgba(255,255,255,0.0)")
+      ctx.fillStyle = sheen
+      ctx.fillRect(0, 0, w, h)
+
+      // Faint darker outer edge, so the capsule separates from busy wallpaper.
+      root.capsulePath(ctx, w, h)
+      ctx.lineJoin = "round"
+      ctx.strokeStyle = root.lightTheme ? "rgba(0,0,0,0.16)" : "rgba(0,0,0,0.22)"
+      ctx.lineWidth = 1.2
+      ctx.stroke()
+
+      // Bright glass edge: strongest at the top, softer toward the sides.
+      const edge = ctx.createLinearGradient(0, 0, 0, h)
+      edge.addColorStop(0, "rgba(255,255,255,0.34)")
+      edge.addColorStop(0.45, "rgba(255,255,255,0.13)")
+      edge.addColorStop(1, "rgba(255,255,255,0.08)")
+      root.capsulePath(ctx, w, h)
+      ctx.strokeStyle = edge
+      ctx.lineWidth = 1
+      ctx.stroke()
+
+      // Theme-coloured rim light along the bottom edge: a soft glow rising
+      // into the glass and a thin line along the bottom. Both fade out at the
+      // rounded ends so the rim reads as light under the pill, not a border.
+      const a1 = root.accentColor
+      const a2 = root.accentColor2
+      const glow = ctx.createLinearGradient(0, h - 9, 0, h - 1)
+      glow.addColorStop(0, root.rgba(a1, 0.0))
+      glow.addColorStop(0.65, root.rgba(a2, 0.10))
+      glow.addColorStop(1, root.rgba(a2, 0.22))
+      ctx.fillStyle = glow
+      ctx.fillRect(0, h - 9, w, 8)
+
+      const rim = ctx.createLinearGradient(0, 0, w, 0)
+      rim.addColorStop(0, root.rgba(a1, 0.0))
+      rim.addColorStop(0.16, root.rgba(a1, 0.55))
+      rim.addColorStop(0.5, root.rgba(a2, 0.78))
+      rim.addColorStop(0.84, root.rgba(a2, 0.55))
+      rim.addColorStop(1, root.rgba(a2, 0.0))
+      ctx.fillStyle = rim
+      ctx.fillRect(0, h - 1.5, w, 1.5)
+      ctx.restore()
+    }
+  }
+}

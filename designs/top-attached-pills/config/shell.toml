@@ -1,0 +1,19 @@
+# Machine-level shell overrides. Colours come from the active theme, so this
+# file keeps only the font size and frosted popup alphas. `omarchy display
+# text size` writes [font] base-size.
+[font]
+base-size = 12
+
+# Frosted glass for popups, menus, notifications and tooltips. Colours still
+# come from the active theme.
+[popups]
+background-alpha = 0.46
+
+[menu]
+background-alpha = 0.46
+
+[notifications]
+background-alpha = 0.50
+
+[tooltip]
+background-alpha = 0.62

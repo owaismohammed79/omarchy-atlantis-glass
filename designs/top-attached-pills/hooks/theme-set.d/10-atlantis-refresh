@@ -1,0 +1,20 @@
+#!/bin/bash
+# Refresh Hyprland and restart the Omarchy shell after a theme change.
+# The bar and dock then read the new theme without a manual command.
+set -u
+
+# Detach the wait and refresh so the theme command that ran this hook returns at once.
+setsid bash -c '
+  # Let the theme intro finish first. A Hyprland reload pauses video, and a
+  # shell restart removes the intro cover, which can leave the theme stuck.
+  deadline=$((SECONDS + 20))
+  while (( SECONDS < deadline )) && [[ $(timeout 1 omarchy-shell shell themeIntroBusy 2>/dev/null) == "pending" ]]; do
+    sleep 0.25
+  done
+
+  # Pause briefly after the intro before reloading Hyprland and restarting the shell.
+  sleep 5
+
+  hyprctl reload >/dev/null 2>&1 || true
+  omarchy restart shell >/dev/null 2>&1 || true
+' >/dev/null 2>&1 </dev/null &

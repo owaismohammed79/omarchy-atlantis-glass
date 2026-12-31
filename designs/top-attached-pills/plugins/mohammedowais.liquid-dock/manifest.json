@@ -1,0 +1,15 @@
+{
+  "schemaVersion": 1,
+  "id": "mohammedowais.liquid-dock",
+  "name": "Atlantis Liquid Glass Dock",
+  "version": "1.0.0",
+  "author": "Mohammed Owais",
+  "description": "macOS-style floating liquid-glass dock with spring magnification, live refraction, app names, auto-hide, and empty-workspace pinning.",
+  "kinds": [
+    "panel"
+  ],
+  "keepLoaded": true,
+  "entryPoints": {
+    "panel": "Dock.qml"
+  }
+}
